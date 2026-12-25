@@ -1,170 +1,97 @@
-package main
-import "fmt" 
-func nama(k int) string {
-	switch k {
-	case 1:
-		return "Super Pel"
-	case 2:
-		return "Coklat"
-	case 3:
-		return "Shampo"
-	case 4:
-		return "Baterai"
-	default:
-		return "Minyak Telon"
-	}
-}
-func harga(k int) float64 {
-	switch k {
-	case 1:
-		return 15000
-	case 2:
-		return 12000
-	case 3:
-		return 20000
-	case 4:
-		return 10000
-	default:
-		return 18000
-	}
-}
-func kategori(k int) string {
-	switch k {
-	case 1:
-		return "Kebersihan"
-	case 2:
-		return "Makanan"
-	case 3:
-		return "Perawatan"
-	case 4:
-		return "Elektronik"
-	default:
-		return "Obat"
-	}
-}
-func diskonKategori(kat string) float64 {
-	if kat == "Makanan" {
-		return 0.10
-	} else if kat == "Perawatan" {
-		return 0.08
-	} else if kat == "Kebersihan" {
-		return 0.05
-	} else if kat == "Elektronik" {
-		return 0.03
-	}
-	return 0 
-}
-func diskonJumlah(q int) float64 {
-	if q >= 10 {
-		return 0.10
-	} else if q >= 5 {
-		return 0.05
-	}
-	return 0
-}
-func diskonTotal(t float64) float64 {
-	if t >= 100000 {
-		return 0.05
-	} else if t >= 50000 {
-		return 0.02
-	}
-	return 0
-}
-func diskonMember(s int) float64 {
-	switch s {
-	case 2:
-		return 0.02 
-	case 3:
-		return 0.05 
-	}
-	return 0 
-}
 
-func main() {
-	var status, kode, jumlah, i, bayar int
-	var keranjang [6]int 
-	var ditemukan, kosong bool
-	fmt.Println("=== APLIKASI KASIR MINIMARKET GO ===")
-	for {
-		fmt.Print("Status pelanggan (1: Non-Member, 2: Silver, 3: Gold): ")
-		fmt.Scanf("%d\n", &status)
-		if status >= 1 && status <= 3 {
-			break
-		}
-		fmt.Println("Status tidak valid!")
-	}
-	fmt.Println("\nDAFTAR PRODUK:")
-	for i = 1; i <= 5; i++ {
-		fmt.Print("0", i, ". ")
-		fmt.Println(nama(i), "- Rp", int(harga(i)), "-", kategori(i))
-	}
-	for {
-		fmt.Print("\nKode produk (00 untuk selesai): ")
-		fmt.Scanf("%d\n", &kode)
-		if kode == 0 {
-			break
-		}
-		ditemukan = kode >= 1 && kode <= 5
-		if !ditemukan {
-			fmt.Println("Kode tidak ditemukan!")
-		} else {
-			jumlah = 0
-			for jumlah <= 0 { 
-				fmt.Print("Jumlah beli: ")
-				fmt.Scanf("%d\n", &jumlah)
-				if jumlah <= 0 {
-					fmt.Println("Jumlah harus lebih dari 0!")
-				}
-			}
-			keranjang[kode] = keranjang[kode] + jumlah
-		}
-	}
-	kosong = true
-	for i = 1; i <= 5; i++ {
-		if keranjang[i] > 0 {
-			kosong = false
-		}
-	}
-	if kosong {
-		fmt.Println("Keranjang kosong. Terima kasih!")
-		return
-	}
-	var totalItem, hemat float64
-	fmt.Println("\n========== STRUK BELANJA ==========")
-	for i = 1; i <= 5; i++ {
-		if keranjang[i] > 0 {
-			sub := harga(i) * float64(keranjang[i])
-			dKat := sub * diskonKategori(kategori(i))
-			dJml := (sub - dKat) * diskonJumlah(keranjang[i])
-			bersih := sub - dKat - dJml
-			totalItem = totalItem + bersih
-			hemat = hemat + dKat + dJml
-			fmt.Println(nama(i), keranjang[i], "x", int(harga(i)), "=", int(sub))
-			fmt.Println("   diskon kategori:", int(dKat), "| diskon jumlah:", int(dJml))
-		}
-	}
-	dTotal := totalItem * diskonTotal(totalItem)
-	setelah := totalItem - dTotal
-	dMember := setelah * diskonMember(status)
-	totalBayar := setelah - dMember
-	hemat = hemat + dTotal + dMember
-	tagihan := int(totalBayar + 0.5) 
-	fmt.Println("Diskon total belanja: Rp", int(dTotal))
-	fmt.Println("Diskon member: Rp", int(dMember))
-	fmt.Println("-----------------------------------")
-	fmt.Println("TOTAL BAYAR: Rp", tagihan)
-	fmt.Println("TOTAL HEMAT: Rp", int(hemat))
-	for {
-		fmt.Print("Uang bayar: Rp")
-		fmt.Scanf("%d\n", &bayar)
-		if bayar >= tagihan {
-			break
-		}
-		fmt.Println("Uang kurang / tidak valid!")
-	}
-	kembali := bayar - tagihan
-	lembar := kembali / 50000
-	sisa := kembali % 50000
-	fmt.Println("Kembalian: Rp", kembali, "(", lembar, "lembar 50rb + sisa Rp", sisa, ")")
-	fmt.Println("Selesai. Terima kasih!")
-}
+Program KasirMinimarket
+kamus
+    superPel, coklat, shampo, baterai, minyakTelon : integer
+    status, kode, jumlah, i, qty, harga, tagihan, bayar, kembali : integer
+    nama : string
+    sub, dKat, dJml, dTotal, dMember, diskonKat, total, hemat : real
+algoritma
+    superPel = 0; coklat = 0; shampo = 0; baterai = 0; minyakTelon = 0
+    total = 0; hemat = 0
+
+    output("=== APLIKASI KASIR MINIMARKET GO ===")
+    repeat
+        output("Status (1: Non-Member, 2: Silver, 3: Gold): ")
+        input(status)
+        if status < 1 or status > 3 then output("Status tidak valid!") endif 
+until status >= 1 and status <= 3
+
+    output("01. Super Pel - Rp15000 - Kebersihan")
+    output("02. Coklat - Rp12000 - Makanan")
+    output("03. Shampo - Rp20000 - Perawatan")
+    output("04. Baterai - Rp10000 - Elektronik")
+    output("05. Minyak Telon - Rp18000 - Obat")
+    repeat
+        output("Kode produk (00 untuk selesai): ")
+        input(kode)
+        if kode >= 1 and kode <= 5 then
+            repeat
+                output("Jumlah beli: ")
+                input(jumlah)
+                if jumlah <= 0 then output("Jumlah harus lebih dari 0!") endif
+            until jumlah > 0
+            if kode == 1 then superPel = superPel + jumlah
+            else if kode == 2 then coklat = coklat + jumlah
+            else if kode == 3 then shampo = shampo + jumlah
+            else if kode == 4 then baterai = baterai + jumlah
+            else minyakTelon = minyakTelon + jumlah
+            endif
+        else if kode != 0 then
+            output("Kode tidak ditemukan!")
+        endif
+    until kode == 0
+
+    if superPel + coklat + shampo + baterai + minyakTelon == 0 then
+        output("Keranjang kosong. Terima kasih!")
+    else
+        output("========== STRUK BELANJA ==========")
+        for i = 1 to 5 do
+            if i == 1 then nama = "Super Pel"; qty = superPel; harga = 15000; diskonKat = 0.05
+            else if i == 2 then nama = "Coklat"; qty = coklat; harga = 12000; diskonKat = 0.10
+            else if i == 3 then nama = "Shampo"; qty = shampo; harga = 20000; diskonKat = 0.08
+            else if i == 4 then nama = "Baterai"; qty = baterai; harga = 10000; diskonKat = 0.03
+            else nama = "Minyak Telon"; qty = minyakTelon; harga = 18000; diskonKat = 0
+            endif
+            if qty > 0 then
+                sub = harga * qty
+                dKat = sub * diskonKat
+                dJml = 0
+                if qty >= 10 then dJml = (sub - dKat) * 0.10
+                else if qty >= 5 then dJml = (sub - dKat) * 0.05
+                endif
+                total = total + sub - dKat - dJml
+                hemat = hemat + dKat + dJml
+                output(nama, qty, "x", harga, "=", sub)
+                output("diskon kategori:", integer(dKat), "| diskon jumlah:", integer(dJml))
+            endif
+        endfor
+        dTotal = 0
+        if total >= 100000 then dTotal = total * 0.05
+        else if total >= 50000 then dTotal = total * 0.02
+        endif
+        total = total - dTotal
+        dMember = 0
+        if status == 2 then dMember = total * 0.02
+        else if status == 3 then dMember = total * 0.05
+        endif
+        hemat = hemat + dTotal + dMember
+        tagihan = integer(total - dMember + 0.5)
+
+        output("Diskon total belanja: Rp", integer(dTotal))
+        output("Diskon member: Rp", integer(dMember))
+        output("TOTAL BAYAR: Rp", tagihan)
+        output("TOTAL HEMAT: Rp", integer(hemat))
+
+        repeat
+            output("Uang bayar: Rp")
+            input(bayar)
+            if bayar < tagihan then output("Uang kurang / tidak valid!") endif
+        until bayar >= tagihan
+
+        kembali = bayar - tagihan
+        output("Kembalian: Rp", kembali)
+        output(kembali div 50000, "lembar 50rb + sisa Rp", kembali mod 50000)
+        output("Selesai. Terima kasih!")
+    endif
+endprogram
+
